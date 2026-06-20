@@ -6,3 +6,7 @@ dist
 *.log
 .DS_Store
 Thumbs.db
+
+# 開發用圖片暫存，不進版控
+PIC/
+PicXX/

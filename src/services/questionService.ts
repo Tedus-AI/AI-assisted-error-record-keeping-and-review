@@ -50,22 +50,6 @@ export async function getQuestions(userId: string): Promise<Question[]> {
   return getLocalState().questions;
 }
 
-export async function getApprovedQuestions(userId: string): Promise<Question[]> {
-  if (isFirebaseConfigured && db && userId !== "demo_user") {
-    const snapshot = await getDocs(
-      query(
-        collection(db, "users", userId, "questions"),
-        where("reviewStatus", "==", "approved")
-      )
-    );
-    return snapshot.docs.map((item) => item.data() as Question);
-  }
-
-  return getLocalState().questions.filter(
-    (question) => question.reviewStatus === "approved"
-  );
-}
-
 export async function updateQuestion(
   userId: string,
   questionId: string,
