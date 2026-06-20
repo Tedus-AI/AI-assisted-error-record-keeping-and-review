@@ -46,10 +46,7 @@ import {
   signUp,
 } from "../services/authService";
 import { getAIUsage } from "../services/aiService";
-import {
-  clearGoogleAISettings,
-  getGoogleAIUsageSummary,
-} from "../services/aiSettings";
+import { getGoogleAIUsageSummary } from "../services/aiSettings";
 import {
   getParentSecurityProfile,
   saveParentPin,
@@ -273,7 +270,7 @@ export function AppDataProvider({ children: appChildren }: { children: ReactNode
     localStorage.removeItem(SELECTED_CHILD_KEY);
     localStorage.removeItem(PENDING_AI_KEY);
     sessionStorage.removeItem("active-practice-session");
-    clearGoogleAISettings();
+    // 保留 Google AI 金鑰與用量（BYOK 設定屬於這台裝置，不隨登出清除）。
     setUser(null);
     setSelectedChildId(null);
     setAiUsage(emptyAIUsage);

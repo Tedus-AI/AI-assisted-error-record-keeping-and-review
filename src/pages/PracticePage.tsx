@@ -45,7 +45,7 @@ export function PracticePage() {
   } | null>(null);
   const [startedAt, setStartedAt] = useState(Date.now());
   const [elapsedBeforePauseSeconds, setElapsedBeforePauseSeconds] = useState(0);
-  const [tick, setTick] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [isPageHidden, setIsPageHidden] = useState(document.hidden);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -87,7 +87,8 @@ export function PracticePage() {
 
   useEffect(() => {
     if (result || isPageHidden) return;
-    const intervalId = window.setInterval(() => setTick((current) => current + 1), 1000);
+    setNow(Date.now());
+    const intervalId = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(intervalId);
   }, [isPageHidden, result]);
 
@@ -121,16 +122,15 @@ export function PracticePage() {
   }, [questions, session]);
 
   const currentQuestion = sessionQuestions[index];
-  const questionImageUrl =
-    currentQuestion?.croppedImageUrl ?? currentQuestion?.originalImageUrl;
+  const questionImageUrl = currentQuestion?.croppedImageUrl;
   const answerOptions = currentQuestion
     ? optionsForAnswerType(currentQuestion.answerType, currentQuestion.options)
     : [];
   const elapsedSeconds = useMemo(() => {
     const activeSeconds =
-      result || isPageHidden ? 0 : Math.round((Date.now() - startedAt) / 1000);
+      result || isPageHidden ? 0 : Math.round((now - startedAt) / 1000);
     return Math.max(1, elapsedBeforePauseSeconds + Math.max(0, activeSeconds));
-  }, [elapsedBeforePauseSeconds, isPageHidden, result, startedAt, tick]);
+  }, [elapsedBeforePauseSeconds, isPageHidden, now, result, startedAt]);
   const progress = sessionQuestions.length
     ? Math.round(((index + 1) / sessionQuestions.length) * 100)
     : 0;

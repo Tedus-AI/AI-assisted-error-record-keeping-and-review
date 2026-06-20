@@ -39,7 +39,6 @@ export interface Question {
   examScope?: string;
   questionType: QuestionType;
   answerType: AnswerType;
-  originalImageUrl?: string;
   croppedImageUrl?: string;
   cropMeta?: CropMeta;
   originalQuestionText?: string;

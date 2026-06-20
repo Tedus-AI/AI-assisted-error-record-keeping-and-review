@@ -5,7 +5,6 @@ import {
   orderBy,
   query,
   runTransaction,
-  setDoc,
   where,
   writeBatch,
 } from "firebase/firestore";
@@ -15,8 +14,6 @@ import type { Attempt, Question } from "../types";
 import { removeUndefinedDeep } from "../utils/firestoreClean";
 import { createId } from "../utils/id";
 import { calculateNextMasteryLevel } from "../utils/mastery";
-
-export type AttemptInput = Omit<Attempt, "id" | "attemptedAt">;
 
 function buildAnswerResult(input: {
   question: Question;
@@ -48,26 +45,6 @@ function buildAnswerResult(input: {
   };
 
   return { isCorrect, attempt, updatedQuestion };
-}
-
-export async function createAttempt(userId: string, input: AttemptInput): Promise<Attempt> {
-  const attempt = removeUndefinedDeep<Attempt>({
-    ...input,
-    id: createId("attempt"),
-    attemptedAt: new Date().toISOString(),
-  });
-
-  if (isFirebaseConfigured && db && userId !== "demo_user") {
-    const ref = doc(collection(db, "users", userId, "attempts"));
-    const saved = removeUndefinedDeep<Attempt>({ ...attempt, id: ref.id });
-    await setDoc(ref, saved);
-    return saved;
-  }
-
-  const state = getLocalState();
-  state.attempts = [attempt, ...state.attempts];
-  setLocalState(state);
-  return attempt;
 }
 
 export async function recordQuestionAnswer(
@@ -147,39 +124,6 @@ export async function getAttempts(userId: string): Promise<Attempt[]> {
   }
 
   return getLocalState().attempts;
-}
-
-export async function getAttemptsByChild(
-  userId: string,
-  childId: string
-): Promise<Attempt[]> {
-  if (isFirebaseConfigured && db && userId !== "demo_user") {
-    const snapshot = await getDocs(
-      query(collection(db, "users", userId, "attempts"), where("childId", "==", childId))
-    );
-    return snapshot.docs.map((item) => item.data() as Attempt);
-  }
-
-  return getLocalState().attempts.filter((attempt) => attempt.childId === childId);
-}
-
-export async function getAttemptsByQuestion(
-  userId: string,
-  questionId: string
-): Promise<Attempt[]> {
-  if (isFirebaseConfigured && db && userId !== "demo_user") {
-    const snapshot = await getDocs(
-      query(
-        collection(db, "users", userId, "attempts"),
-        where("questionId", "==", questionId)
-      )
-    );
-    return snapshot.docs.map((item) => item.data() as Attempt);
-  }
-
-  return getLocalState().attempts.filter(
-    (attempt) => attempt.questionId === questionId
-  );
 }
 
 export async function deleteAttemptsByChild(

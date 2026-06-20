@@ -136,11 +136,10 @@ export function recordGoogleAIUsage(modelId: GoogleAIModelId) {
 }
 
 export function getGoogleAIUsageSummary(): AIUsage {
-  const usage = getGoogleAIUsage();
-  const dailyAiCallCount = Object.values(usage.models).reduce(
-    (sum, item) => sum + (item?.daily ?? 0),
-    0
-  );
+  // Google 的免費額度是「以模型計」，所以這裡只回報目前選用模型的當日用量，
+  // 讓首頁/新增頁的「今日 AI 解析 X/1500」與設定卡的各模型用量一致。
+  const { modelId } = getGoogleAISettings();
+  const dailyAiCallCount = getGoogleAIUsage().models[modelId]?.daily ?? 0;
 
   return {
     dailyAiCallCount,
